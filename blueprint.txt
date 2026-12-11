@@ -1,0 +1,154 @@
+Lo scopo è creare un’applicazione che converte file doc, docx, rtf o odt in file markdown.
+Per farlo si parte da una conversione in html usando headless LibreOffice.
+Il markdown in cui convertiamo il file è un dialetto studiato appositamente per l’impaginazione degli ebook. Oltre alle consuete marcature del markdown aggiunge le classi applicate a paragrafi o a blocchi.
+Ecco alcune indicazioni:
+link, tabelle, note, immagini come nel markdown classico
+titoli: # <titolo> (non impostiamo altri heading a meno che non siano proprio definiti come tali (h2, h3, ecc. nell’html)
+liste puntate: * <testo>
+liste numerate: 1) <testo> attenzione che spesso nell’html di libreoffice si perdono i numeri e diventano tutti “1”; in quel caso andrebbero rinumerati 1, 2, 3, ecc.
+Regole generali:
+- rimuovere i doppi spazi
+- rimuovere gli spazi a fine paragrafo
+- cambiare i trattini singoli con spazio davanti o dietro in trattini medi –
+- cambiare ogni genere di trattino utf8 in trattini corti - se in mezzo a due lettere (o numeri) e in trattini medi – se vicino a spazi o a inizio riga
+- mettere un \ prima dei caratteri _, @, # presenti nel testo prima della formattazione markdown
+– i caratteri &, < e > vanno convertiti nelle html entities: &amp; &lt; e &gt;
+
+Stili delle sequenze di carattere: 
+corsivo (<i>, <em>, <span style=“font-style:italic”> o stili applicati a classi) _<testo>_
+grassetto (<b>, <strong>, style o classi che contengono font-weight > 400) **<testo>**
+indicatori di nota: [^<numero>]
+altri apici: ^<testo>^
+pedici: ~<testo>~
+maiuscoletto: ==<testo>==
+barrato: ~~<testo>~~
+corpo del testo più grande di almeno il 30% rispetto al resto del paragrafo: {<testo .big}
+corpo del testo più piccolo di almeno il 30% rispetto al resto del paragrafo: {<testo .small}
+font siverso dal resto del paragrafo: {<testo> .font-<nomefont>}
+sequenze di carattere con la stessa formattazione separate da uno spazio vanno unite: ec. _<a>_ _<b>_ deve diventare _<a> <b>_
+spazi dopo l’apertura o prima della chiusura di stili di carattere vanno spostati fuori: es.
+ha scritto_ Terra_ nel 1987  diventa ha scritto _Terra_ nel 1987.
+Punteggiatura come . , ? ! : ; va spostata fuori dagli stili di carattere a meno che non siano a fine riga o prima di  –
+Educa apici e virgolette: "l'amico" => “l’amico”
+
+Stili di paragrafi:
+I paragrafi normali <p> non devono essere resi con righe bianche sopra o sotto, a meno che non ci sia proprio una riga vuota o il paragrafo non abbia un “margin” impostato con almeno 1 em
+paragrafi con margine superiore settato ad almeno 1em: lascia una riga vuota prima
+paragrafi tutti in grassetto con almeno una riga bianca sopra o sotto: considerali h1:
+	# <testo>
+le righe con # devono avere una riga vuota sopra (a meno che non sia la prima riga del documento) e sotto.
+titoli che includono la parola “parte”: aggiungi la classe .parte:
+ 	# <testo> .parte
+paragrafi brevi (meno di 100 caratteri) tutti in corsivo con una riga bianca sopra e sotto: togli indicatori corsivo e rendi come
+	@ <testo>
+paragrafi che contengono solo il caratteri * ed eventuali spazi vanno resi come
+***
+con riga vuota sopra e sotto, senza stili qualunque sia la formattazione.
+
+paragrafi con riga bianca sopra o sotto che contengano le parole "capitolo","introduzione","prefazione","postfazione","ringraziamenti","prologo","epilogo" vanno considerati h1 e quindi resi con 
+# Capitolo 1
+senza includerli in blocchi.
+titoli h1 che contengano le parole: "introduzione","prefazione","postfazione","ringraziamenti" devono avere la classe peritesto
+# Introduzione .peritesto
+
+Blocchi:
+I blocchi sono sequenze di uno o più paragrafi che condividono lo stesso stile. Lo stile viene assegnato includendo il blocco in in parentesi graffe, la prima seguita dalla classe, la seconda da sola sulla riga, con una rigavuota prima e dopo il blocco. Esempio
+
+testo normale.
+
+{ .citazione
+testo citazione
+testo citazione
+}
+
+testo normale.
+
+In alcuni casi va invertito il corsivo, nel senso che le parti di testo in corsivo vanno in tondo e quelle in tondo vanno in corsivo, aggiustando gli spazi in conseguenza:
+
+_Philip Dick ha scritto_ The man in the High Castle _nel 1965._ 
+diventa
+Philip Dick ha scritto _The man in the High Castle_ nel 1965.
+
+blocchi con margine sinistro almeno 1em superiore al margine normale nel documento: 
+{ .citazione
+<testo>
+}
+
+blocchi tutti in corsivo con righe lunghe meno di 100 caratteri: togliere corsivo e:
+
+{ .poesia
+<testo>
+}
+
+blocchi di testo in corsivo o in gran parte in corsivo: invertire il corsivo e inserire il blocco in
+
+{ .corsivo
+testo
+}
+
+blocchi allineati a destra:
+
+{ .epigrafe
+<testo>
+}
+
+blocchi centrati tutti maiuscoli o maiuscoletto:
+
+{ .cartello
+ATTENZIONE
+}
+
+altri blocchi centrati:
+
+{ .centrato
+<testo>
+}
+
+eventuali sequenze di blocchi con la stessa classe separati da righe vuote normali vanno uniti: ex.
+
+{ .poesia
+primo verso
+secondo verso
+}
+
+{ .poesia
+terzo verso
+quarto verso
+}
+
+diventa
+
+{ .poesia
+primo verso
+secondo verso
+
+terzo verso
+quarto verso
+}
+
+blocchi di testo in font-family diverso dallo stile normale del documento vanno evidenziati con
+
+{ .SND-font-<nomefont>
+testo
+}
+
+blocchi di una sola riga che contengano solo il testo
+IMMAGINE (numero o nome file)
+vanno resi con
+/immagine-<numero>.jpg
+oppure con 
+/nomefile
+senza delimitatori di blocco sopra e sotto 
+
+Note
+Gli esponenti di nota vanno indicati nel testo con [^<numero>]. Le note stesse vanno messe a fondo documento precedute da 
+[^<numero>]: testo nota. Se il testo della nota include degli a capi, sostituirli con ¶¶
+Gli esponenti di nota vanno tenuti a sinistra della punteggiatura, a meno che non siano a fine riga.
+testo testo[^1], e così va.[^2]
+
+immagini
+Eventuali immagini incluse nel documento vanno estratte e salvate in una directory "images" lasciando le documento il riferimento markdown.
+
+Output
+In mancanza di parametro, il file di ourput va chiamato src.md.
+Se essite già un src.md il vecchio va rinominato src1.md, o src2.md se esiste già src1.md, ecc.
